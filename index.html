@@ -655,73 +655,118 @@ async function loadLogo(a){
   return null;
 }
 async function downloadRecap(){
-  toast("Đang vẽ ảnh lớn + nạp logo các app...");
+  toast("Đang vẽ ảnh recap bản thiết kế mới...");
+  try{
+    await Promise.race([
+      Promise.all([
+        document.fonts.load("800 84px 'Space Grotesk'"),
+        document.fonts.load("700 68px 'Space Grotesk'"),
+        document.fonts.load("600 20px Inter"),
+        document.fonts.load("500 24px Inter")
+      ]),
+      new Promise(r=>setTimeout(r,2500))
+    ]);
+  }catch(e){}
   const s = recapStats();
   const name = (document.getElementById("recapName")?.value || "LoricLocnguyen").trim();
   const year = new Date().getFullYear();
-  const S = 2, W = 1080, H = 1560;
+  const S = 2, W = 1080, H = 1560, M = 84, CW = W - M*2;
   const cv = document.createElement("canvas"); cv.width = W*S; cv.height = H*S;
   const x = cv.getContext("2d"); x.scale(S,S);
-  const bg = x.createLinearGradient(0,0,W,H); bg.addColorStop(0,"#0a0f22"); bg.addColorStop(.55,"#0d1230"); bg.addColorStop(1,"#17102f");
+  const LS = v=>{ try{ x.letterSpacing = v; }catch(e){} };
+  /* background */
+  const bg = x.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#0a0e1d"); bg.addColorStop(.6,"#0b1023"); bg.addColorStop(1,"#120e28");
   x.fillStyle = bg; x.fillRect(0,0,W,H);
   const glow = (cx,cy,r,c)=>{ const g=x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,c); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(cx-r,cy-r,r*2,r*2); };
-  glow(170,120,430,"rgba(91,131,255,.38)"); glow(950,1450,470,"rgba(180,107,255,.32)");
-  x.fillStyle = "#fff"; x.font = "800 74px 'Space Grotesk', Arial"; x.fillText("AI Journey "+year, 70, 130);
-  x.fillStyle = "#9aa4bb"; x.font = "500 31px Inter, Arial"; x.fillText("@"+name+" · Hành trình tiếp xúc AI của tôi", 70, 182);
-  const tile = (tx,ty,tw,th,color,k,v,sub,vsize)=>{
-    x.fillStyle = color; rr(x,tx,ty,tw,th,26); x.fill();
-    x.fillStyle = "rgba(10,13,25,.72)"; x.font = "700 21px Inter, Arial"; x.fillText(k.toUpperCase(), tx+26, ty+44);
-    x.fillStyle = "#10131c"; x.font = "700 "+(vsize||58)+"px 'Space Grotesk', Arial"; x.fillText(v, tx+26, ty+44+(vsize||58)+16);
-    x.fillStyle = "rgba(10,13,25,.78)"; x.font = "500 24px Inter, Arial"; x.fillText(sub, tx+26, ty+th-24);
+  glow(140,80,460,"rgba(91,131,255,.30)"); glow(980,1500,500,"rgba(150,80,255,.26)"); glow(1020,300,320,"rgba(255,110,169,.12)");
+  /* frame */
+  x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = 2; rr(x,34,34,W-68,H-68,38); x.stroke();
+  /* ghost year */
+  x.font = "800 118px 'Space Grotesk', Arial"; x.strokeStyle = "rgba(255,255,255,.14)"; x.lineWidth = 1.5;
+  const yw = x.measureText(String(year)).width;
+  x.strokeText(String(year), W-M-yw, 168);
+  /* header */
+  LS("4px"); x.fillStyle = "#8ea2ff"; x.font = "700 20px Inter, Arial";
+  x.fillText("AI JOURNEY · WRAPPED "+year, M, 128); LS("0px");
+  x.fillStyle = "#ffffff"; x.font = "800 82px 'Space Grotesk', Arial";
+  x.fillText("My AI Journey", M, 214);
+  x.fillStyle = "#98a2bd"; x.font = "500 27px Inter, Arial";
+  x.fillText("@"+name+"  ·  "+s.months+" months  ·  "+s.total+" apps  ·  est. "+(s.years[0]||year), M, 262);
+  x.fillStyle = "rgba(255,255,255,.14)"; x.fillRect(M, 292, CW, 2);
+  /* stat tiles — dark glass, accent label, white numerals */
+  const tile = (tx,ty,tw,th,accent,label,value,sub,vsize)=>{
+    x.fillStyle = "#131a2e"; rr(x,tx,ty,tw,th,28); x.fill();
+    x.strokeStyle = "rgba(255,255,255,.08)"; x.lineWidth = 1.5; rr(x,tx,ty,tw,th,28); x.stroke();
+    x.fillStyle = accent; x.fillRect(tx+30, ty+34, 46, 7);
+    LS("3px"); x.fillStyle = accent; x.font = "700 19px Inter, Arial";
+    x.fillText(label.toUpperCase(), tx+30, ty+78); LS("0px");
+    x.fillStyle = "#ffffff"; x.font = "700 "+(vsize||72)+"px 'Space Grotesk', Arial";
+    x.fillText(value, tx+30, ty+78+(vsize||72)+22);
+    x.fillStyle = "#98a2bd"; x.font = "500 23px Inter, Arial";
+    x.fillText(sub, tx+30, ty+th-28);
   };
-  tile(70,230,455,265,"#d9f24f","Tổng app AI",String(s.total),"app đã trải nghiệm");
-  tile(555,230,455,265,"#ff5da2","Hành trình",String(s.months),"tháng bên AI");
-  tile(70,525,455,265,"#c9b8ff","Thể loại ruột",s.topCat[0],s.topCat[1]+" app",40);
-  tile(555,525,455,265,"#ff7a1a","Đang dùng",String(s.active),"app · ★ "+s.favs+" yêu thích");
-  /* blue tile: white text */
-  x.fillStyle = "#2f6bff"; rr(x,70,820,940,240,26); x.fill();
-  x.fillStyle = "rgba(255,255,255,.75)"; x.font = "700 21px Inter, Arial"; x.fillText("GIAI ĐOẠN CHÁY NHẤT", 96, 864);
-  x.fillStyle = "#fff"; x.font = "700 42px 'Space Grotesk', Arial"; x.fillText(s.topPhase[0], 96, 864+58+16);
-  x.fillStyle = "rgba(255,255,255,.85)"; x.font = "500 24px Inter, Arial";
-  x.fillText(s.topPhase[1]+" app · Năm đỉnh: "+(s.bestYear[0]||"—")+" ("+s.bestYear[1]+") · App đầu tiên: "+s.firstApp, 96, 820+240-24);
-  x.strokeStyle = "rgba(255,255,255,.45)"; x.lineWidth = 2.5; rr(x,70,1100,940,96,20); x.stroke();
-  x.fillStyle = "#9aa4bb"; x.font = "700 21px Inter, Arial"; x.fillText("P O W E R   L E V E L", 96, 1158);
-  x.fillStyle = "#fff"; x.font = "700 42px 'Space Grotesk', Arial"; x.textAlign = "right"; x.fillText(s.power, 984, 1162); x.textAlign = "left";
-
-  /* ---- LOGO WALL: apps đang dùng + yêu thích ---- */
-  const seen = new Set(), picks = [];
-  state.apps.filter(a=>a.isFavorite).concat(state.apps.filter(a=>a.status==="dang-dung"), state.apps)
-    .forEach(a=>{ if(!seen.has(a.id) && picks.length<8){ seen.add(a.id); picks.push(a); } });
-  x.fillStyle = "#9aa4bb"; x.font = "700 21px Inter, Arial";
-  x.fillText("LOGO CÁC AI ĐANG DÙNG & YÊU THÍCH", 70, 1276);
+  const TW = (CW-24)/2;
+  tile(M, 326, TW, 252, "#c8f04e", "Total AI apps", String(s.total), "apps experienced so far");
+  tile(M+TW+24, 326, TW, 252, "#ff6ea9", "Time with AI", String(s.months), "months on the journey");
+  tile(M, 602, TW, 252, "#b79cff", "Top category", s.topCat[0], s.topCat[1]+" apps in this category", 44);
+  tile(M+TW+24, 602, TW, 252, "#ffa53a", "Currently using", String(s.active), "apps · ★ "+s.favs+" favorites");
+  /* phase band — gradient */
+  const pg = x.createLinearGradient(M,0,M+CW,0); pg.addColorStop(0,"#2f6bff"); pg.addColorStop(1,"#7c3aed");
+  x.fillStyle = pg; rr(x,M,884,CW,208,28); x.fill();
+  LS("3px"); x.fillStyle = "rgba(255,255,255,.72)"; x.font = "700 19px Inter, Arial";
+  x.fillText("MOST INTENSE PHASE", M+32, 884+58); LS("0px");
+  x.fillStyle = "#ffffff"; x.font = "700 46px 'Space Grotesk', Arial";
+  x.fillText(s.topPhase[0], M+32, 884+58+66);
+  x.fillStyle = "rgba(255,255,255,.85)"; x.font = "500 23px Inter, Arial";
+  x.fillText(s.topPhase[1]+" apps · Peak year: "+(s.bestYear[0]||"—")+" ("+s.bestYear[1]+") · First app: "+s.firstApp, M+32, 884+208-30);
+  /* power level */
+  x.fillStyle = "#131a2e"; rr(x,M,1122,CW,92,22); x.fill();
+  x.strokeStyle = "rgba(255,255,255,.08)"; x.lineWidth = 1.5; rr(x,M,1122,CW,92,22); x.stroke();
+  LS("4px"); x.fillStyle = "#98a2bd"; x.font = "700 19px Inter, Arial";
+  x.fillText("POWER LEVEL", M+30, 1122+58); LS("0px");
+  const pgr = x.createLinearGradient(M,0,M+CW,0); pgr.addColorStop(0,"#c8f04e"); pgr.addColorStop(1,"#45e0d4");
+  x.fillStyle = pgr; x.font = "700 42px 'Space Grotesk', Arial"; x.textAlign = "right";
+  x.fillText(s.power, M+CW-30, 1122+60); x.textAlign = "left";
+  /* logo wall */
+  const picks = (()=>{ const seen = new Set(), out = [];
+    state.apps.filter(a=>a.isFavorite).concat(state.apps.filter(a=>a.status==="dang-dung"), state.apps)
+      .forEach(a=>{ if(!seen.has(a.id) && out.length<8){ seen.add(a.id); out.push(a); } });
+    return out; })();
+  LS("3px"); x.fillStyle = "#98a2bd"; x.font = "700 19px Inter, Arial";
+  x.fillText("AI TOOLS I USE & LOVE", M, 1280); LS("0px");
+  const lw = x.measureText("AI TOOLS I USE & LOVE").width + 28;
+  x.fillStyle = "rgba(255,255,255,.14)"; x.fillRect(M+lw, 1273, CW-lw, 2);
   const loaded = await Promise.all(picks.map(loadLogo));
   picks.forEach((a,i)=>{
-    const tx = 70 + i*118, ty = 1300, ts = 104;
+    const tx = M + i*114, ty = 1304, ts = 100;
     x.save(); rr(x,tx,ty,ts,ts,24); x.clip();
     x.fillStyle = "#ffffff"; x.fillRect(tx,ty,ts,ts);
     const img = loaded[i];
-    if(img) x.drawImage(img, tx+10, ty+10, ts-20, ts-20);
+    if(img) x.drawImage(img, tx+9, ty+9, ts-18, ts-18);
     else{
       x.fillStyle = CATS[a.category]||"#7c9cff"; x.fillRect(tx,ty,ts,ts);
-      x.fillStyle = "#fff"; x.font = "700 44px 'Space Grotesk', Arial"; x.textAlign = "center";
-      x.fillText((a.name||"?").trim().charAt(0).toUpperCase(), tx+ts/2, ty+66); x.textAlign = "left";
+      x.fillStyle = "#fff"; x.font = "700 42px 'Space Grotesk', Arial"; x.textAlign = "center";
+      x.fillText((a.name||"?").trim().charAt(0).toUpperCase(), tx+ts/2, ty+64); x.textAlign = "left";
     }
     x.restore();
-    x.fillStyle = "#c6cede"; x.font = "600 17px Inter, Arial"; x.textAlign = "center";
+    x.fillStyle = "#c6cede"; x.font = "600 16px Inter, Arial"; x.textAlign = "center";
     const nm = a.name.length>11 ? a.name.slice(0,10)+"…" : a.name;
-    x.fillText(nm, tx+ts/2, ty+ts+30); x.textAlign = "left";
+    x.fillText(nm, tx+ts/2, ty+ts+28); x.textAlign = "left";
   });
-
+  /* footer */
   const years = s.years.length ? s.years : [String(year)];
-  const line = years.map(y=>y+": "+state.apps.filter(a=>(a.monthStart||"").startsWith(y)).length+" app").join("   ·   ");
-  x.fillStyle = "#9aa4bb"; x.font = "600 21px Inter, Arial"; x.fillText("App theo năm — "+line, 70, 1506);
-  x.fillStyle = "#9aa4bb"; x.font = "500 21px Inter, Arial"; x.textAlign = "right"; x.fillText("AI Journey Timeline", 1010, 1506); x.textAlign = "left";
+  const line = years.map(y=>y+" — "+state.apps.filter(a=>(a.monthStart||"").startsWith(y)).length).join("   ·   ");
+  x.fillStyle = "#79839c"; x.font = "600 19px Inter, Arial";
+  x.fillText("Apps by year · "+line, M, 1512);
+  LS("3px"); x.fillStyle = "#79839c"; x.font = "700 17px Inter, Arial"; x.textAlign = "right";
+  x.fillText("AI JOURNEY TIMELINE", M+CW, 1512); x.textAlign = "left"; LS("0px");
 
   const a = document.createElement("a");
   a.download = "ai-journey-recap-"+year+"-big.png";
   a.href = cv.toDataURL("image/png"); a.click();
-  toast("Đã tải ảnh recap khổ lớn "+(W*S)+"×"+(H*S)+" 🎉");
+  toast("Đã tải ảnh recap bản thiết kế mới "+(W*S)+"×"+(H*S)+" 🎉");
 }
+
 window.openRecap=openRecap; window.downloadRecap=downloadRecap;
 document.getElementById("btnRecap").onclick = openRecap;
 
