@@ -133,6 +133,37 @@ label{font-size:12px;color:var(--muted);display:block;margin:0 0 6px 2px;font-we
 .power{margin-top:13px;border:1.5px solid rgba(255,255,255,.4);border-radius:15px;padding:13px 17px;display:flex;justify-content:space-between;align-items:center}
 .power .k{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700}
 .power .v{font-family:"Space Grotesk";font-size:21px;font-weight:700}
+/* RECAP STORY (Spotify Wrapped style, animated) */
+.story{position:relative;max-width:430px;margin:0 auto;border-radius:26px;overflow:hidden;background:#0a0d16;border:1px solid var(--border);min-height:600px}
+.story .segs{display:flex;gap:5px;padding:14px 16px 0;position:relative;z-index:5}
+.story .seg{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.story .seg i{display:block;height:100%;width:0;background:#fff;border-radius:99px}
+.story .seg.done i{width:100%}
+.story .seg.playing i{animation:segfill 4.4s linear forwards}
+@keyframes segfill{from{width:0}to{width:100%}}
+.slide{display:none;padding:38px 30px 44px;min-height:560px;flex-direction:column;justify-content:center;position:relative}
+.slide.on{display:flex;animation:slidein .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes slidein{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+.slide .kick{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.slide .big{font-family:"Space Grotesk";font-size:96px;font-weight:700;line-height:1;margin:16px 0 8px}
+.slide .huge{font-family:"Space Grotesk";font-size:44px;font-weight:700;line-height:1.15;margin:14px 0 10px}
+.slide .txt{font-size:17px;line-height:1.6;color:#dbe2f2}
+.slide .grad-text{background:linear-gradient(92deg,#fff,#a9c0ff 55%,#e3b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.slide .orb{position:absolute;border-radius:50%;filter:blur(46px);opacity:.5;pointer-events:none;animation:float 5.5s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(-14px)}to{transform:translateY(16px)}}
+.sbar{margin-top:14px}
+.sbar .r{display:grid;grid-template-columns:118px 1fr 30px;gap:10px;align-items:center;margin-top:10px;font-size:13.5px}
+.sbar .t{height:12px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.sbar .f{height:100%;border-radius:99px;width:0;transition:width 1s cubic-bezier(.2,.8,.25,1) .25s}
+.story .navzone{position:absolute;top:0;bottom:0;width:38%;z-index:4;cursor:pointer}
+.story .navzone.prev{left:0}.story .navzone.next{right:0}
+.story .x{position:absolute;top:34px;right:14px;z-index:6}
+.pop{animation:pop .6s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .slide.on{animation:none}.slide .orb{animation:none}.story .seg.playing i{animation:none;width:100%}
+  .sbar .f{transition:none}.pop{animation:none}
+}
 footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:60px}
 @media(max-width:640px){.hero{padding:38px 20px 30px}.form-grid{grid-template-columns:1fr}.stat{min-width:140px;padding:16px}.bar-row{grid-template-columns:105px 1fr 36px}}
 </style>
@@ -346,7 +377,7 @@ function render(){ renderHero(); renderTimeline(); renderWall(); renderStats(); 
 
 /* ---------- MODAL / FORM ---------- */
 const overlay = document.getElementById("overlay"), modalBox = document.getElementById("modalBox");
-function closeModal(){ overlay.classList.remove("open"); modalBox.innerHTML=""; }
+function closeModal(){ if(window.stopStory) stopStory(); overlay.classList.remove("open"); modalBox.innerHTML=""; }
 overlay.addEventListener("click",e=>{ if(e.target===overlay) closeModal(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
 
@@ -509,20 +540,89 @@ function openRecap(){
   if(!state.apps.length){ toast("Chưa có app nào để làm recap — thêm app trước đã"); return; }
   const s = recapStats();
   const year = new Date().getFullYear();
-  modalBox.innerHTML = '<div style="text-align:right"><button class="btn" onclick="closeModal()">✕</button></div>'
-  +'<div class="recap-card"><h2>AI Journey '+year+'</h2><div class="who">@LoricLocnguyen · Hành trình tiếp xúc AI của tôi</div>'
-  +'<div class="tiles">'
-  +'<div class="tile t-lime"><div class="k">Tổng app AI</div><div class="v">'+s.total+'</div><div class="s">app đã trải nghiệm</div></div>'
-  +'<div class="tile t-pink"><div class="k">Hành trình</div><div class="v">'+s.months+'</div><div class="s">tháng bên AI</div></div>'
-  +'<div class="tile t-lav"><div class="k">Thể loại ruột</div><div class="v" style="font-size:24px">'+esc(s.topCat[0])+'</div><div class="s">'+s.topCat[1]+' app</div></div>'
-  +'<div class="tile t-org"><div class="k">Đang dùng</div><div class="v">'+s.active+'</div><div class="s">app · ★ '+s.favs+' yêu thích</div></div>'
-  +'<div class="tile t-blue wide"><div class="k">Giai đoạn cháy nhất</div><div class="v" style="font-size:24px">'+esc(s.topPhase[0])+'</div><div class="s">'+s.topPhase[1]+' app · Năm đỉnh: '+(s.bestYear[0]||"—")+' ('+s.bestYear[1]+' app) · App đầu tiên: '+esc(s.firstApp)+(s.firstMonth?' ('+monthLbl(s.firstMonth)+')':"")+'</div></div>'
-  +'</div><div class="power"><span class="k">POWER LEVEL</span><span class="v">'+s.power+'</span></div>'
-  +'<div style="color:var(--muted);font-size:12px;margin-top:13px;text-align:center">AI Journey Timeline</div></div>'
-  +'<div style="max-width:430px;margin:16px auto 0"><label>Tên hiển thị trên ảnh</label><input id="recapName" value="LoricLocnguyen"></div>'
-  +'<div class="actions" style="justify-content:center"><button class="btn gold" onclick="downloadRecap()">⬇ Tải ảnh PNG để chia sẻ</button></div>';
+  const catPairs = Object.entries(state.apps.reduce((m,a)=>{ m[a.category]=(m[a.category]||0)+1; return m; },{})).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const maxCat = Math.max(1,...catPairs.map(p=>p[1]));
+  const favApps = state.apps.filter(a=>a.isFavorite).slice(0,5);
+  const slides = [
+    '<div class="orb" style="width:260px;height:260px;background:#5b83ff;top:-70px;right:-70px"></div>'
+    +'<div class="kick" style="color:#7c9cff">Recap hành trình</div>'
+    +'<div class="huge grad-text pop" style="font-size:56px">Hành trình AI<br>của bạn</div>'
+    +'<p class="txt">Qua bao năm tháng tiếp xúc AI — đây là câu chuyện của bạn, kể trong 30 giây.</p>'
+    +'<p class="txt" style="margin-top:14px;color:var(--muted);font-size:14px">Bấm bên phải để qua slide · Tự chạy sau vài giây</p>',
+    '<div class="orb" style="width:240px;height:240px;background:#d9f24f;bottom:-80px;left:-60px;opacity:.35"></div>'
+    +'<div class="kick" style="color:#d9f24f">Tổng số app AI đã trải nghiệm</div>'
+    +'<div class="big pop" data-count="'+s.total+'">0</div>'
+    +'<p class="txt">app đã đi qua tay bạn.<br>Mỗi con số là một lần tò mò, một đêm vọc tới khuya.</p>',
+    '<div class="orb" style="width:240px;height:240px;background:#ff5da2;top:-60px;left:-70px;opacity:.4"></div>'
+    +'<div class="kick" style="color:#ff5da2">Thời gian bên AI</div>'
+    +'<div class="big pop" data-count="'+s.months+'">0</div>'
+    +'<p class="txt">tháng trên hành trình.<br>App đầu tiên: <b>'+esc(s.firstApp)+'</b>'+(s.firstMonth?' — từ '+monthLbl(s.firstMonth):'')+'.</p>',
+    '<div class="kick" style="color:#c9b8ff">Thể loại ruột của bạn</div>'
+    +'<div class="huge pop">'+esc(s.topCat[0])+'</div>'
+    +'<p class="txt">'+s.topCat[1]+' app thuộc loại này — nhiều nhất trong mọi loại.</p>'
+    +'<div class="sbar">'+catPairs.map(([k,v])=>'<div class="r"><span>'+esc(k)+'</span><div class="t"><div class="f" data-w="'+Math.round(v/maxCat*100)+'" style="background:'+(CATS[k]||"#7c9cff")+'"></div></div><b>'+v+'</b></div>').join("")+'</div>',
+    '<div class="orb" style="width:260px;height:260px;background:#ff7a1a;bottom:-90px;right:-70px;opacity:.38"></div>'
+    +'<div class="kick" style="color:#ffb03a">Giai đoạn cháy nhất</div>'
+    +'<div class="huge pop">'+esc(s.topPhase[0])+'</div>'
+    +'<p class="txt">'+s.topPhase[1]+' app trong giai đoạn này.<br>Năm đỉnh: <b>'+(s.bestYear[0]||"—")+'</b> với '+s.bestYear[1]+' app mới.</p>',
+    '<div class="kick" style="color:#45e0d4">Những app bạn thương nhất</div>'
+    +(favApps.length
+      ? favApps.map(a=>'<div style="display:flex;gap:12px;align-items:center;margin-top:14px">'+iconHTML(a)+'<div><b style="font-size:17px">'+esc(a.name)+'</b><div style="color:var(--gold);font-size:13px">'+"★".repeat(a.rating||0)+'</div></div></div>').join("")
+      : '<p class="txt" style="margin-top:12px">Chưa đánh dấu yêu thích app nào — mở 1 app và chọn ★ Yêu thích nhé.</p>')
+    +'<p class="txt" style="margin-top:18px">Đang dùng: <b>'+s.active+' app</b> · Tổng yêu thích: <b>'+s.favs+'</b></p>',
+    '<div class="orb" style="width:280px;height:280px;background:#b46bff;top:-80px;right:-80px;opacity:.45"></div>'
+    +'<div class="kick" style="color:#e3b8ff">Power Level của bạn</div>'
+    +'<div class="huge grad-text pop" style="font-size:54px">'+s.power+'</div>'
+    +'<p class="txt">Hạng này tính từ tổng số app bạn đã trải nghiệm.<br>100 app → AI Citizen · 250 → AI Native · 500 → AI Legend.</p>',
+    '<div id="finalSlide"></div>'
+  ];
+  modalBox.innerHTML = '<div class="story" id="storyBox"><div class="segs">'
+    + slides.map((_,i)=>'<div class="seg" data-i="'+i+'"><i></i></div>').join("")
+    +'</div><button class="btn x" onclick="stopStory();closeModal()">✕</button>'
+    +'<div class="navzone prev" onclick="storyNav(-1)"></div><div class="navzone next" onclick="storyNav(1)"></div>'
+    + slides.map((h,i)=>'<section class="slide" data-i="'+i+'">'+h+'</section>').join("")
+    +'</div>';
+  const fin = modalBox.querySelector("#finalSlide");
+  fin.innerHTML = '<div class="kick" style="color:#ffcf5c">Thẻ chia sẻ của bạn</div>'
+    +'<p class="txt" style="margin:10px 0 14px">Đây là tấm thẻ tổng kết — tải ảnh PNG về và khoe hành trình của mình thôi.</p>'
+    +'<div><label>Tên hiển thị trên ảnh</label><input id="recapName" value="LoricLocnguyen" style="position:relative;z-index:7"></div>'
+    +'<div class="actions" style="position:relative;z-index:7"><button class="btn gold" onclick="downloadRecap()">⬇ Tải ảnh PNG để chia sẻ</button></div>';
   overlay.classList.add("open");
+  startStory(0);
 }
+let storyIdx = 0, storyTimer = null;
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function startStory(i){
+  stopStory();
+  storyIdx = i;
+  const box = document.getElementById("storyBox"); if(!box) return;
+  box.querySelectorAll(".slide").forEach(sl=>sl.classList.toggle("on", +sl.dataset.i===i));
+  box.querySelectorAll(".seg").forEach(sg=>{
+    const j = +sg.dataset.i;
+    sg.classList.toggle("done", j<i);
+    sg.classList.toggle("playing", j===i && !RM);
+    const fill = sg.querySelector("i"); if(fill){ fill.style.animation="none"; void fill.offsetWidth; fill.style.animation=""; }
+  });
+  const cur = box.querySelector('.slide[data-i="'+i+'"]');
+  cur.querySelectorAll("[data-count]").forEach(el=>{
+    const to = +el.dataset.count;
+    if(RM){ el.textContent = to; return; }
+    const t0 = performance.now();
+    (function step(t){ const p = Math.min(1,(t-t0)/900); el.textContent = Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); })(t0);
+  });
+  cur.querySelectorAll(".sbar .f").forEach(f=>{ f.style.width = "0"; requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.width = f.dataset.w+"%"; })); });
+  const total = box.querySelectorAll(".slide").length;
+  if(!RM && i < total-1) storyTimer = setTimeout(()=>startStory(i+1), 4400);
+}
+function storyNav(dir){
+  const box = document.getElementById("storyBox"); if(!box) return;
+  const total = box.querySelectorAll(".slide").length;
+  const n = Math.min(total-1, Math.max(0, storyIdx+dir));
+  if(n!==storyIdx) startStory(n);
+}
+function stopStory(){ if(storyTimer){ clearTimeout(storyTimer); storyTimer = null; } }
+window.storyNav = storyNav; window.stopStory = stopStory;
+
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function downloadRecap(){
   const s = recapStats();
