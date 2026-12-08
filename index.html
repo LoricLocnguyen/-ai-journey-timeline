@@ -166,6 +166,39 @@ label{font-size:12px;color:var(--muted);display:block;margin:0 0 6px 2px;font-we
 }
 footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:60px}
 @media(max-width:640px){.hero{padding:38px 20px 30px}.form-grid{grid-template-columns:1fr}.stat{min-width:140px;padding:16px}.bar-row{grid-template-columns:105px 1fr 36px}}
+/* SHARED RECAP VIEW (view-only, from link) */
+#sharedView{max-width:820px;margin:0 auto;padding:34px 18px 60px}
+.sv-card{position:relative;border:1px solid rgba(255,255,255,.10);border-radius:30px;padding:44px 40px;background:linear-gradient(180deg,#0a0e1d,#0b1023 60%,#120e28);overflow:hidden}
+.sv-ghost{position:absolute;top:2px;right:26px;font-family:"Space Grotesk",sans-serif;font-weight:800;font-size:110px;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.13);pointer-events:none}
+.sv-eyebrow{color:#8ea2ff;font-weight:700;font-size:13px;letter-spacing:.32em}
+.sv-title{font-family:"Space Grotesk",sans-serif;font-size:56px;font-weight:800;margin:10px 0 6px;color:#fff}
+.sv-sub{color:#98a2bd;font-size:17px}
+.sv-rule{height:2px;background:rgba(255,255,255,.14);margin:22px 0 26px}
+.sv-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sv-tile{background:#131a2e;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:22px 24px}
+.sv-tile .bar{width:40px;height:6px;border-radius:99px;margin-bottom:12px}
+.sv-tile .lb{font-size:12.5px;font-weight:700;letter-spacing:.26em}
+.sv-tile .vl{font-family:"Space Grotesk",sans-serif;font-size:52px;font-weight:700;color:#fff;line-height:1.1;margin-top:6px;word-break:break-word}
+.sv-tile .sb{color:#98a2bd;font-size:14.5px;margin-top:6px}
+.sv-phase{margin-top:16px;border-radius:22px;padding:24px;background:linear-gradient(92deg,#2f6bff,#7c3aed);color:#fff}
+.sv-phase .lb{font-size:12.5px;font-weight:700;letter-spacing:.26em;color:rgba(255,255,255,.75)}
+.sv-phase .vl{font-family:"Space Grotesk",sans-serif;font-size:32px;font-weight:700;margin-top:8px}
+.sv-phase .sb{color:rgba(255,255,255,.88);font-size:14.5px;margin-top:6px}
+.sv-power{margin-top:16px;background:#131a2e;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sv-power .lb{color:#98a2bd;font-size:12.5px;font-weight:700;letter-spacing:.3em}
+.sv-power .vl{font-family:"Space Grotesk",sans-serif;font-size:28px;font-weight:700;background:linear-gradient(92deg,#c8f04e,#45e0d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sv-logos-h{display:flex;align-items:center;gap:14px;margin:28px 0 14px;color:#98a2bd;font-size:12.5px;font-weight:700;letter-spacing:.26em}
+.sv-logos-h:after{content:"";flex:1;height:2px;background:rgba(255,255,255,.14)}
+.sv-logos{display:flex;flex-wrap:wrap;gap:14px}
+.sv-app{width:86px;text-align:center}
+.sv-ic{width:86px;height:86px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sv-ic img{width:68px;height:68px;object-fit:contain}
+.sv-ic .lt{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:34px;color:#fff;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.sv-app span{display:block;margin-top:7px;font-size:12px;color:#c6cede;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-foot{margin-top:26px;color:#79839c;font-size:13.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sv-actions{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+@media(max-width:640px){.sv-title{font-size:40px}.sv-card{padding:30px 22px}.sv-ghost{font-size:74px}.sv-tile .vl{font-size:40px}}
+
 </style>
 </head>
 <body>
@@ -200,6 +233,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:60px}
     <button class="btn" id="btnExport">Xuất JSON</button>
     <button class="btn" id="btnImport">Nhập JSON</button>
     <button class="btn gold" id="btnRecap">🎁 Recap hành trình</button>
+    <button class="btn" id="btnShare">🔗 Chia sẻ link</button>
     <input type="file" id="fileImport" accept=".json" class="hidden">
   </div>
 
@@ -209,6 +243,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:60px}
 
   <footer>AI Journey Timeline — dữ liệu lưu ngay trong trình duyệt của bạn (localStorage). Hãy Xuất JSON định kỳ để backup.</footer>
 </div>
+
+<section id="sharedView" class="hidden"></section>
 
 <!-- MODAL: chi tiết / form -->
 <div class="overlay" id="overlay"><div class="modal glass" id="modalBox"></div></div>
@@ -667,8 +703,9 @@ async function downloadRecap(){
       new Promise(r=>setTimeout(r,2500))
     ]);
   }catch(e){}
-  const s = recapStats();
-  const name = (document.getElementById("recapName")?.value || "LoricLocnguyen").trim();
+  const s = window.SHARE_STATS || recapStats();
+  const name = (window.SHARE_NAME || document.getElementById("recapName")?.value || "LoricLocnguyen").trim();
+  try{ localStorage.setItem("aij-name", name); }catch(e){}
   const year = new Date().getFullYear();
   const picksAll = [...state.apps].sort((a,b)=> ((b.isFavorite?1:0)-(a.isFavorite?1:0)) || ((b.status==="dang-dung"?1:0)-(a.status==="dang-dung"?1:0)) || String(a.monthStart||"").localeCompare(String(b.monthStart||"")));
   const rowsN = Math.max(1, Math.ceil(picksAll.length/8));
@@ -768,8 +805,105 @@ async function downloadRecap(){
 
 window.openRecap=openRecap; window.downloadRecap=downloadRecap;
 document.getElementById("btnRecap").onclick = openRecap;
+document.getElementById("btnShare").onclick = openShare;
+
+/* ---------- SHARE BY LINK (view-only recap, data embedded in URL) ---------- */
+function b64e(str){ return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function b64d(s){ return decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))); }
+const SHARE = (()=>{ try{ if(!location.hash.startsWith("#r=")) return null; const p = JSON.parse(b64d(location.hash.slice(3))); return (p && p.v===1 && Array.isArray(p.a) && p.s) ? p : null; }catch(e){ return null; } })();
+function sharePayload(){
+  const s = recapStats();
+  const name = (document.getElementById("recapName")?.value || localStorage.getItem("aij-name") || "LoricLocnguyen").trim();
+  const apps = [...state.apps]
+    .sort((a,b)=> ((b.isFavorite?1:0)-(a.isFavorite?1:0)) || ((b.status==="dang-dung"?1:0)-(a.status==="dang-dung"?1:0)) || String(a.monthStart||"").localeCompare(String(b.monthStart||"")))
+    .map(a=>[a.name, a.domain||"", a.category||"", a.status||"", a.isFavorite?1:0, a.rating||0, a.monthStart||""]);
+  const yc = {}; state.apps.forEach(a=>{ const y=(a.monthStart||"").slice(0,4); if(y) yc[y]=(yc[y]||0)+1; });
+  return { v:1, n:name, s:{ t:s.total, m:s.months, tc:s.topCat, ac:s.active, fv:s.favs, tp:s.topPhase, by:s.bestYear, fa:s.firstApp, pw:s.power, ys:Object.entries(yc).sort() }, a:apps };
+}
+function shareLink(){ return location.origin + location.pathname + "#r=" + b64e(JSON.stringify(sharePayload())); }
+function openShare(){
+  if(!state.apps.length){ toast("Chưa có app nào để chia sẻ — thêm app trước đã"); return; }
+  const url = shareLink();
+  modalBox.innerHTML = '<h3>🔗 Chia sẻ recap bằng link</h3>'
+    + '<p style="color:var(--muted);margin:8px 0 12px">Người mở link chỉ thấy <b>thẻ recap xem-only</b> (số app, hạng, logo các AI) — không thấy timeline, không sửa/xoá/thêm app được, không cần đăng nhập. Toàn bộ dữ liệu recap nằm gọn trong link.</p>'
+    + '<label>Link chia sẻ của bạn</label><input id="shareUrl" readonly value="'+esc(url)+'">'
+    + '<div class="actions"><button class="btn gold" onclick="copyShareLink()">📋 Copy link</button>'
+    + '<button class="btn" onclick="closeModal()">Đóng</button></div>'
+    + '<p style="color:var(--muted);margin-top:10px;font-size:13px">Lưu ý: ai có link là xem được recap này. Muốn thu hồi thì chỉ cần sửa dữ liệu rồi tạo link mới — link cũ vẫn hiện số liệu tại thời điểm tạo.</p>';
+  overlay.classList.add("open");
+}
+async function copyShareLink(){
+  const inp = document.getElementById("shareUrl"); if(!inp) return;
+  try{ await navigator.clipboard.writeText(inp.value); }
+  catch(e){ inp.select(); document.execCommand("copy"); }
+  toast("Đã copy link chia sẻ 🔗");
+}
+window.openShare = openShare; window.copyShareLink = copyShareLink;
+function svImgErr(img){
+  const dm = img.getAttribute("data-dm"), init = img.getAttribute("data-init") || "?";
+  if(img.getAttribute("data-step")!=="1"){
+    img.setAttribute("data-step","1");
+    img.src = "https://images.weserv.nl/?url="+encodeURIComponent("www.google.com/s2/favicons?domain="+dm+"&sz=128")+"&output=png";
+    return;
+  }
+  const box = img.parentElement;
+  box.style.background = "#7c9cff";
+  box.innerHTML = '<div class="lt">'+init+'</div>';
+}
+window.svImgErr = svImgErr;
+function renderSharedView(p){
+  document.querySelector(".wrap").classList.add("hidden");
+  document.title = "AI Journey — Recap của " + p.n;
+  const sv = document.getElementById("sharedView");
+  sv.classList.remove("hidden");
+  const s = p.s, year = new Date().getFullYear();
+  const firstYear = s.ys && s.ys.length ? s.ys[0][0] : year;
+  const tile = (accent,label,value,sub)=>'<div class="sv-tile"><div class="bar" style="background:'+accent+'"></div><div class="lb" style="color:'+accent+'">'+label+'</div><div class="vl">'+value+'</div><div class="sb">'+sub+'</div></div>';
+  const appsHtml = p.a.map(r=>{
+    const nm = r[0]||"", dm = r[1]||"";
+    const init = esc((nm||"?").trim().charAt(0).toUpperCase());
+    const col = CATS[r[2]] || "#7c9cff";
+    const inner = dm
+      ? '<img alt="" data-dm="'+esc(dm)+'" data-init="'+init+'" src="https://icon.horse/icon/'+esc(dm)+'" onerror="svImgErr(this)">'
+      : '<div class="lt">'+init+'</div>';
+    return '<div class="sv-app"><div class="sv-ic"'+(dm?'':' style="background:'+col+'"')+'>'+inner+'</div><span>'+esc(nm)+'</span></div>';
+  }).join("");
+  const yearsLine = (s.ys||[]).map(e=>e[0]+" — "+e[1]).join(" · ");
+  sv.innerHTML = '<div class="sv-card"><div class="sv-ghost">'+year+'</div>'
+    + '<div class="sv-eyebrow">AI JOURNEY · WRAPPED '+year+'</div>'
+    + '<div class="sv-title">My AI Journey</div>'
+    + '<div class="sv-sub">@'+esc(p.n)+' · '+s.m+' months · '+s.t+' apps · est. '+firstYear+'</div>'
+    + '<div class="sv-rule"></div>'
+    + '<div class="sv-grid">'
+    + tile("#c8f04e","TOTAL AI APPS", s.t, "apps experienced so far")
+    + tile("#ff6ea9","TIME WITH AI", s.m, "months on the journey")
+    + tile("#b79cff","TOP CATEGORY", esc(s.tc[0]), s.tc[1]+" apps in this category")
+    + tile("#ffa53a","CURRENTLY USING", s.ac, "apps · ★ "+s.fv+" favorites")
+    + '</div>'
+    + '<div class="sv-phase"><div class="lb">MOST INTENSE PHASE</div><div class="vl">'+esc(s.tp[0])+'</div><div class="sb">'+s.tp[1]+' apps · Peak year: '+(s.by[0]||"—")+' ('+s.by[1]+') · First app: '+esc(s.fa)+'</div></div>'
+    + '<div class="sv-power"><div class="lb">POWER LEVEL</div><div class="vl">'+esc(s.pw)+'</div></div>'
+    + '<div class="sv-logos-h">AI TOOLS I USE &amp; LOVE</div>'
+    + '<div class="sv-logos">'+appsHtml+'</div>'
+    + '<div class="sv-foot"><span>Apps by year · '+yearsLine+'</span><span>AI JOURNEY TIMELINE</span></div>'
+    + '</div>'
+    + '<div class="sv-actions"><button class="btn gold" onclick="sharedDownload()">⬇ Tải ảnh PNG</button>'
+    + '<a class="btn" href="'+esc(location.origin + location.pathname)+'">Tạo hành trình AI của riêng bạn</a></div>'
+    + '<p style="text-align:center;color:var(--muted);margin-top:14px;font-size:13px">Trang này chỉ để xem — dữ liệu gốc nằm ở máy của chủ nhân trang.</p>';
+}
+async function sharedDownload(){
+  if(!SHARE) return;
+  const p = SHARE, s = p.s;
+  window.SHARE_STATS = { total:s.t, months:s.m, topCat:s.tc, active:s.ac, favs:s.fv, topPhase:s.tp, bestYear:s.by, firstApp:s.fa, power:s.pw, years:(s.ys||[]).map(e=>e[0]) };
+  window.SHARE_NAME = p.n;
+  const keep = state;
+  state = { apps: p.a.map((r,i)=>({ id:i+1, name:r[0], domain:r[1], category:r[2], status:r[3], isFavorite:!!r[4], rating:r[5], monthStart:r[6] })), phases: [] };
+  try{ await downloadRecap(); }catch(e){}
+  state = keep; window.SHARE_STATS = null; window.SHARE_NAME = null;
+}
+window.sharedDownload = sharedDownload;
 
 render();
+if(SHARE){ try{ renderSharedView(SHARE); }catch(e){ console.error(e); } }
 </script>
 </body>
 </html>
