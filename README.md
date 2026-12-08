@@ -32,6 +32,7 @@ Bạn đã dùng qua bao nhiêu app AI rồi? 50? 200? 1.000?
 | 🧱 **Bức tường icon** | Toàn bộ app hiện thành một bức tường icon — càng dùng nhiều AI, tường càng hoành tráng |
 | 📊 **Thống kê thật** | Tổng app, đang dùng, số tháng hành trình; biểu đồ theo loại / năm / trạng thái |
 | 🏆 **Huy hiệu cột mốc** | Tự sáng khi chạm mốc 10 / 50 / 100 / 250 / 500 / 1.000 app |
+| 🎁 **Recap hành trình (Wrapped)** | Thẻ recap kiểu Spotify Wrapped / Git Wrapped: tổng app, số tháng bên AI, thể loại ruột, giai đoạn cháy nhất, Power Level — bấm 1 nút là **tải ảnh PNG** để chia sẻ |
 | 🔍 **Quét tự động** | Dán link → tự lấy icon (Google Favicons) + tên + mô tả (allorigins); quét lỗi vẫn điền tay được |
 | 📥 **Thêm hàng loạt** | Dán nhiều link một lượt, web quét và xếp lên timeline hộ |
 | 💾 **Backup JSON** | Xuất / nhập toàn bộ hành trình — nhập luôn hỏi xác nhận trước khi ghi đè |
