@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Journey — Lịch Sử Trải Nghiệm AI Của Tôi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070a12; --surface:rgba(255,255,255,.045); --surface2:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.11); --text:#eef1f8; --muted:#9aa4bb; --accent:#7c9cff;
+  --gold:#ffcf5c; --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(700px 420px at 12% -5%,rgba(124,156,255,.20),transparent 60%),
+  radial-gradient(800px 500px at 88% 8%,rgba(190,110,255,.14),transparent 60%),
+  radial-gradient(900px 600px at 50% 110%,rgba(45,212,191,.10),transparent 60%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;opacity:.05;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 90px}
+.glass{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);backdrop-filter:blur(14px)}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:14px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:#12172a}
+label{font-size:12px;color:var(--muted);display:block;margin:0 0 6px 2px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+
+/* HERO */
+.hero{padding:52px 34px 38px;text-align:center;position:relative;overflow:hidden}
+.hero h1{font-family:"Space Grotesk",sans-serif;font-size:clamp(38px,6.5vw,64px);line-height:1.05;font-weight:700;
+  background:linear-gradient(92deg,#fff 20%,#a9c0ff 55%,#e3b8ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{color:var(--muted);margin-top:14px;font-size:16px}
+.stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.stat{min-width:170px;padding:20px 26px}
+.stat .num{font-family:"Space Grotesk",sans-serif;font-size:44px;font-weight:700}
+.stat .lbl{color:var(--muted);font-size:13px;margin-top:4px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.badge{font-size:12px;padding:6px 13px;border-radius:99px;border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.03)}
+.badge.on{color:#0b0f1c;background:linear-gradient(92deg,var(--gold),#ffb03a);border-color:transparent;font-weight:700}
+.marquee{overflow:hidden;margin-top:30px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq-row{display:flex;gap:14px;width:max-content;animation:mq 36s linear infinite;padding:5px 0}
+.mq-row.rev{animation-direction:reverse;animation-duration:44s}
+.mq-row img{width:46px;height:46px;border-radius:12px;background:#fff;object-fit:contain;padding:5px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mq-row{animation:none}.card{transition:none}}
+
+/* TOOLBAR */
+.toolbar{position:sticky;top:14px;z-index:40;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;margin:26px 0 8px}
+.tabs{display:flex;gap:6px;background:rgba(0,0,0,.28);padding:5px;border-radius:14px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:10px;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--surface2);color:var(--text)}
+.btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px}
+.btn.primary{background:linear-gradient(92deg,#5b83ff,#9a6bff);border-color:transparent;color:#fff}
+.btn.gold{background:linear-gradient(92deg,var(--gold),#ffb03a);border-color:transparent;color:#191104}
+.btn.danger{background:rgba(255,90,90,.13);border-color:rgba(255,90,90,.35);color:#ff9c9c}
+.searchbox{flex:1;min-width:170px}
+
+/* TIMELINE */
+.phase-banner{margin:38px 0 8px;padding:24px 26px;position:relative;overflow:hidden}
+.phase-banner::before{content:"";position:absolute;inset:0;background:linear-gradient(92deg,var(--pc,rgba(124,156,255,.20)),transparent 65%)}
+.phase-banner h2{font-family:"Space Grotesk",sans-serif;font-size:26px;position:relative}
+.phase-banner .meta{color:var(--muted);font-size:13px;margin-top:5px;position:relative}
+.phase-banner .note{margin-top:8px;color:#c6cede;font-size:14px;position:relative}
+.month{margin-top:26px}
+.month h3{font-family:"Space Grotesk",sans-serif;font-size:18px;display:flex;align-items:center;gap:10px}
+.month h3::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.month h3 span{color:var(--muted);font-size:13px;font-family:Inter}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:14px;margin-top:14px}
+.card{padding:18px;transition:transform .22s ease,box-shadow .22s ease;cursor:pointer;position:relative}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px var(--cc,var(--border))}
+.card .top{display:flex;gap:13px;align-items:center}
+.card img.ic,.letter-ic{width:56px;height:56px;border-radius:15px;background:#fff;object-fit:contain;padding:6px;flex:none}
+.letter-ic{display:flex;align-items:center;justify-content:center;font-family:"Space Grotesk";font-weight:700;font-size:24px;color:#fff;padding:0}
+.card h4{font-size:16px}
+.card .cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.card .desc{color:var(--muted);font-size:13px;margin-top:11px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:13px}
+.stars{color:var(--gold);font-size:13px;letter-spacing:2px}
+.pill{font-size:11px;padding:4px 10px;border-radius:99px;font-weight:600}
+.pill.dang-dung{background:rgba(52,255,170,.14);color:#5cf2b6}
+.pill.thinh-thoang{background:rgba(255,207,92,.15);color:var(--gold)}
+.pill.da-bo{background:rgba(255,255,255,.09);color:var(--muted)}
+.fav{position:absolute;top:12px;right:14px;color:var(--gold);font-size:17px}
+
+/* WALL */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:12px;margin-top:22px}
+.wall .w{aspect-ratio:1;border-radius:20px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:10px;transition:transform .2s}
+.wall .w:hover{transform:scale(1.06)}
+.wall img{width:42px;height:42px;border-radius:11px;background:#fff;object-fit:contain;padding:4px}
+.wall .letter-ic{width:42px;height:42px;border-radius:11px;font-size:19px}
+.wall span{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.25;overflow:hidden}
+.dim{opacity:.18}
+
+/* STATS */
+.bars{padding:26px;margin-top:22px}
+.bars h3{font-family:"Space Grotesk";margin-bottom:18px;font-size:19px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 44px;gap:12px;align-items:center;margin-top:11px;font-size:13.5px}
+.bar-track{height:11px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(92deg,#5b83ff,#9a6bff)}
+.bar-row b{text-align:right;font-family:"Space Grotesk"}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(3,5,10,.72);backdrop-filter:blur(7px);z-index:80;display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.open{display:flex}
+.modal{max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:32px}
+.modal .big-ic{width:104px;height:104px;border-radius:26px;background:#fff;object-fit:contain;padding:11px;box-shadow:0 0 44px var(--cc,rgba(124,156,255,.4))}
+.modal h2{font-family:"Space Grotesk";font-size:29px;margin-top:17px}
+.modal .memory{margin-top:17px;padding:17px 19px;border-left:3px solid var(--gold);background:rgba(255,207,92,.07);border-radius:0 14px 14px 0;font-style:italic;line-height:1.6}
+.modal .rowline{color:var(--muted);font-size:14px;margin-top:9px;line-height:1.6}
+.modal a{color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.modal .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hidden{display:none!important}
+.empty{text-align:center;color:var(--muted);padding:56px 20px;margin-top:24px;line-height:1.7}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(18,23,42,.92);border:1px solid var(--border);color:var(--text);padding:13px 22px;border-radius:14px;z-index:99;transition:transform .3s;font-size:14px;backdrop-filter:blur(10px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:60px}
+@media(max-width:640px){.hero{padding:38px 20px 30px}.form-grid{grid-template-columns:1fr}.stat{min-width:140px;padding:16px}.bar-row{grid-template-columns:105px 1fr 36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero glass">
+    <h1>Hành trình AI của tôi</h1>
+    <p class="sub">Bảo tàng số cá nhân — lưu lại từng app AI đã trải nghiệm, theo từng giai đoạn của cuộc đời.</p>
+    <div class="stats">
+      <div class="stat glass"><div class="num" id="stTotal">0</div><div class="lbl">app đã trải nghiệm</div></div>
+      <div class="stat glass"><div class="num" id="stActive">0</div><div class="lbl">đang dùng</div></div>
+      <div class="stat glass"><div class="num" id="stMonths">0</div><div class="lbl">tháng trên hành trình</div></div>
+    </div>
+    <div class="badges" id="badges"></div>
+    <div class="marquee" id="marquee"></div>
+  </header>
+
+  <div class="toolbar glass">
+    <div class="tabs">
+      <button data-view="timeline" class="on">Dòng thời gian</button>
+      <button data-view="wall">Bức tường icon</button>
+      <button data-view="stats">Thống kê</button>
+    </div>
+    <input class="searchbox" id="search" placeholder="Tìm app, mô tả, tag...">
+    <select id="fCat" style="width:auto"><option value="">Mọi loại</option></select>
+    <select id="fStatus" style="width:auto">
+      <option value="">Mọi trạng thái</option><option value="dang-dung">Đang dùng</option>
+      <option value="thinh-thoang">Thỉnh thoảng</option><option value="da-bo">Đã bỏ</option>
+    </select>
+    <button class="btn primary" id="btnAdd">+ Thêm app</button>
+    <button class="btn" id="btnBulk">Thêm nhiều link</button>
+    <button class="btn" id="btnExport">Xuất JSON</button>
+    <button class="btn" id="btnImport">Nhập JSON</button>
+    <input type="file" id="fileImport" accept=".json" class="hidden">
+  </div>
+
+  <main id="viewTimeline"></main>
+  <main id="viewWall" class="hidden"></main>
+  <main id="viewStats" class="hidden"></main>
+
+  <footer>AI Journey Timeline — dữ liệu lưu ngay trong trình duyệt của bạn (localStorage). Hãy Xuất JSON định kỳ để backup.</footer>
+</div>
+
+<!-- MODAL: chi tiết / form -->
+<div class="overlay" id="overlay"><div class="modal glass" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = "ai-journey-v1";
+const CATS = {
+  "Chat/LLM":"#7c9cff","Code":"#5cf2b6","Hình ảnh":"#ff9de2","Video":"#ffb03a",
+  "Âm thanh/Giọng nói":"#c4a7ff","Agent/Automation":"#45e0d4","Học tập":"#ffd25c",
+  "Năng suất":"#9be15c","3D/Design":"#ff8a7c","Khác":"#9aa4bb"
+};
+const STATUS_LBL = {"dang-dung":"Đang dùng","thinh-thoang":"Thỉnh thoảng","da-bo":"Đã bỏ"};
+const DEFAULT_PHASES = [
+  {id:"p1",name:"Giai đoạn 1 — Mới biết AI / ChatGPT",from:"2023-01",to:"2023-12",note:"Khung giai đoạn — sửa lại mốc tháng và ghi kỷ niệm thật của mình vào đây."},
+  {id:"p2",name:"Giai đoạn 2 — Vọc ảnh, video & giọng nói AI",from:"2024-01",to:"2024-12",note:"Khung giai đoạn — sửa lại mốc tháng và ghi kỷ niệm thật của mình vào đây."},
+  {id:"p3",name:"Giai đoạn 3 — Học tập & làm project bằng AI",from:"2025-01",to:"2025-12",note:"Khung giai đoạn — sửa lại mốc tháng và ghi kỷ niệm thật của mình vào đây."},
+  {id:"p4",name:"Giai đoạn 4 — Agent & Automation",from:"2026-01",to:null,note:"Giai đoạn hiện tại — đang diễn ra."}
+];
+const DEMO_APPS = [
+  {name:"ChatGPT",url:"https://chatgpt.com/",monthStart:"2023-02",monthEnd:null,category:"Chat/LLM",rating:5,status:"dang-dung",phaseId:"p1",usedFor:"Hỏi đáp, viết lách, học bài",memory:"Con AI đầu tiên mình nói chuyện — mở ra cả một thế giới mới.",isFavorite:true,tags:["openai"]},
+  {name:"Claude",url:"https://claude.ai/",monthStart:"2023-07",monthEnd:null,category:"Chat/LLM",rating:5,status:"dang-dung",phaseId:"p1",usedFor:"Viết dài, phân tích, code",memory:"Trả lời có chiều sâu, viết tiếng Việt rất mượt.",isFavorite:true,tags:["anthropic"]},
+  {name:"Midjourney",url:"https://www.midjourney.com/",monthStart:"2023-04",monthEnd:"2024-02",category:"Hình ảnh",rating:4,status:"thinh-thoang",phaseId:"p1",usedFor:"Tạo ảnh nghệ thuật",memory:"Lần đầu thấy AI vẽ đẹp hơn người.",isFavorite:false,tags:["text-to-image"]},
+  {name:"Runway",url:"https://runwayml.com/",monthStart:"2023-11",monthEnd:"2024-05",category:"Video",rating:4,status:"thinh-thoang",phaseId:"p2",usedFor:"Làm video từ text",memory:"Video AI đầu tiên của mình.",isFavorite:false,tags:["text-to-video"]},
+  {name:"Perplexity",url:"https://www.perplexity.ai/",monthStart:"2024-01",monthEnd:null,category:"Chat/LLM",rating:4,status:"dang-dung",phaseId:"p2",usedFor:"Tìm kiếm kèm trích nguồn",memory:"Từ ngày có nó, ít mở Google hẳn.",isFavorite:false,tags:["search"]},
+  {name:"ElevenLabs",url:"https://elevenlabs.io/",monthStart:"2024-03",monthEnd:null,category:"Âm thanh/Giọng nói",rating:4,status:"thinh-thoang",phaseId:"p2",usedFor:"Lồng tiếng, clone giọng",memory:"Clone giọng mình giống tới rợn người.",isFavorite:false,tags:["tts"]},
+  {name:"Suno",url:"https://suno.com/",monthStart:"2024-04",monthEnd:"2024-10",category:"Âm thanh/Giọng nói",rating:4,status:"thinh-thoang",phaseId:"p2",usedFor:"Sáng tác nhạc từ prompt",memory:"Làm được hẳn một bài nhạc để nghe lúc học.",isFavorite:false,tags:["music"]},
+  {name:"Cursor",url:"https://cursor.com/",monthStart:"2024-08",monthEnd:null,category:"Code",rating:5,status:"dang-dung",phaseId:"p3",usedFor:"Code hằng ngày",memory:"Chuyển hẳn từ VS Code sang.",isFavorite:true,tags:["ide"]}
+];
+
+let state = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.apps && s.phases) return s; }catch(e){}
+  return {apps:[], phases:JSON.parse(JSON.stringify(DEFAULT_PHASES))};
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function uid(){ return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function domainOf(url){ try{ return new URL(url.startsWith("http")?url:"https://"+url).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
+function iconUrl(app){ return app.domain ? "https://www.google.com/s2/favicons?domain="+app.domain+"&sz=128" : ""; }
+function esc(s){ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function monthLbl(m){ if(!m) return "nay"; const [y,mo]=m.split("-"); return "Tháng "+parseInt(mo)+"/"+y; }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
+function iconHTML(app,cls){
+  const c = CATS[app.category]||"#9aa4bb";
+  if(app.domain) return '<img class="'+(cls||"ic")+'" src="'+iconUrl(app)+'" alt="" loading="lazy" onerror="this.outerHTML=letterHTML(\''+esc(app.name)+'\',\''+c+'\',\''+(cls||"ic")+'\')">';
+  return letterHTML(app.name,c,cls);
+}
+function letterHTML(name,color,cls){
+  return '<div class="letter-ic '+(cls||"")+'" style="background:'+color+'">'+esc((name||"?").trim().charAt(0).toUpperCase())+'</div>';
+}
+window.letterHTML = letterHTML;
+
+/* ---------- SCAN ---------- */
+async function scanUrl(raw){
+  let url = raw.trim(); if(!url) return null;
+  if(!/^https?:\/\//i.test(url)) url = "https://"+url;
+  const domain = domainOf(url);
+  const out = {name:"", description:"", url, domain};
+  try{
+    const r = await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url), {signal:AbortSignal.timeout(7000)});
+    if(r.ok){
+      const html = await r.text();
+      const doc = new DOMParser().parseFromString(html,"text/html");
+      out.name = (doc.querySelector("meta[property='og:title']")?.content || doc.title || "").trim();
+      out.description = (doc.querySelector("meta[name='description']")?.content || doc.querySelector("meta[property='og:description']")?.content || "").trim();
+    }
+  }catch(e){ /* quét lỗi vẫn điền tay được */ }
+  if(!out.name && domain) out.name = domain.split(".")[0].replace(/^\w/,c=>c.toUpperCase());
+  return out;
+}
+
+/* ---------- FILTER ---------- */
+function filtered(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const cat = document.getElementById("fCat").value, st = document.getElementById("fStatus").value;
+  return state.apps.filter(a=>{
+    if(cat && a.category!==cat) return false;
+    if(st && a.status!==st) return false;
+    if(q && !(a.name+" "+(a.description||"")+" "+(a.tags||[]).join(" ")+" "+(a.usedFor||"")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+/* ---------- RENDER ---------- */
+function countUp(el,to){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent=to; return; }
+  const t0=performance.now(), dur=700;
+  (function step(t){ const p=Math.min(1,(t-t0)/dur); el.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); })(t0);
+}
+function renderHero(){
+  const apps = state.apps;
+  countUp(document.getElementById("stTotal"), apps.length);
+  countUp(document.getElementById("stActive"), apps.filter(a=>a.status==="dang-dung").length);
+  let months=0;
+  if(apps.length){
+    const starts = apps.map(a=>a.monthStart).filter(Boolean).sort();
+    if(starts.length){ const [y,m]=starts[0].split("-").map(Number); const now=new Date(); months=(now.getFullYear()-y)*12+(now.getMonth()+1-m)+1; }
+  }
+  countUp(document.getElementById("stMonths"), Math.max(0,months));
+  const marks=[10,50,100,250,500,1000];
+  document.getElementById("badges").innerHTML = marks.map(n=>'<span class="badge '+(apps.length>=n?"on":"")+'">'+(apps.length>=n?"🏆 ":"")+n+" app</span>").join("");
+  const mq = document.getElementById("marquee");
+  if(apps.length>=4){
+    const imgs = apps.map(a=>a.domain?'<img src="'+iconUrl(a)+'" alt="'+esc(a.name)+'" loading="lazy" onerror="this.remove()">':"").join("");
+    mq.innerHTML = '<div class="mq-row">'+imgs+imgs+'</div><div class="mq-row rev">'+imgs+imgs+'</div>';
+  } else mq.innerHTML="";
+}
+function cardHTML(a){
+  const c = CATS[a.category]||"#9aa4bb";
+  return '<article class="card glass" style="--cc:'+c+'" onclick="openDetail(\''+a.id+'\')">'
+    +(a.isFavorite?'<div class="fav">★</div>':"")
+    +'<div class="top">'+iconHTML(a)+'<div><h4>'+esc(a.name)+'</h4><div class="cat" style="color:'+c+'">'+esc(a.category)+'</div></div></div>'
+    +'<p class="desc">'+esc(a.description||a.usedFor||"")+'</p>'
+    +'<div class="foot"><span class="stars">'+"★".repeat(a.rating||0)+"☆".repeat(5-(a.rating||0))+'</span>'
+    +'<span class="pill '+a.status+'">'+(STATUS_LBL[a.status]||"")+'</span></div></article>';
+}
+function renderTimeline(){
+  const apps = filtered().slice().sort((x,y)=>(x.monthStart||"").localeCompare(y.monthStart||""));
+  const box = document.getElementById("viewTimeline");
+  if(!state.apps.length){
+    box.innerHTML = '<div class="empty glass">Chưa có app nào trong hành trình.<br>Bấm <b>+ Thêm app</b>, dán link là web tự quét icon cho bạn.<br><br><button class="btn gold" onclick="seedDemo()">Nạp 8 app mẫu để xem giao diện</button></div>';
+    return;
+  }
+  if(!apps.length){ box.innerHTML='<div class="empty glass">Không có app nào khớp bộ lọc.</div>'; return; }
+  const phases = state.phases.slice().sort((x,y)=>x.from.localeCompare(y.from));
+  let html="";
+  const usedPhases = new Set();
+  phases.forEach((p,idx)=>{
+    const inPhase = apps.filter(a=>a.phaseId===p.id);
+    const orphans = idx===0 ? apps.filter(a=>!phases.some(ph=>ph.id===a.phaseId)) : [];
+    const list = inPhase.concat(orphans);
+    if(!list.length) return;
+    usedPhases.add(p.id);
+    const c = Object.values(CATS)[idx % Object.keys(CATS).length];
+    html += '<section class="phase-banner glass" style="--pc:'+c+'33"><h2>'+esc(p.name)+'</h2><div class="meta">'+monthLbl(p.from)+" → "+(p.to?monthLbl(p.to):"nay")+" · "+list.length+' app</div>'+(p.note?'<div class="note">'+esc(p.note)+'</div>':"")+"</section>";
+    const byMonth = {};
+    list.forEach(a=>{ (byMonth[a.monthStart||"Chưa rõ tháng"] ||= []).push(a); });
+    Object.keys(byMonth).sort().forEach(m=>{
+      html += '<section class="month"><h3>'+monthLbl(m)+' <span>— '+byMonth[m].length+' app</span></h3><div class="grid">'+byMonth[m].map(cardHTML).join("")+"</div></section>";
+    });
+  });
+  box.innerHTML = html || '<div class="empty glass">Không có app nào khớp bộ lọc.</div>';
+}
+function renderWall(){
+  const apps = filtered().slice().sort((x,y)=>(x.monthStart||"").localeCompare(y.monthStart||""));
+  const box = document.getElementById("viewWall");
+  if(!state.apps.length){ box.innerHTML='<div class="empty glass">Bức tường đang trống — thêm app đầu tiên để bắt đầu xây tường icon.</div>'; return; }
+  box.innerHTML = '<div class="wall">'+apps.map(a=>'<div class="w" onclick="openDetail(\''+a.id+'\')">'+iconHTML(a,"")+ '<span>'+esc(a.name)+'</span></div>').join("")+"</div>";
+}
+function barRows(pairs){
+  const max = Math.max(1,...pairs.map(p=>p[1]));
+  return pairs.map(([k,v])=>'<div class="bar-row"><span>'+esc(k)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+v+'</b></div>').join("");
+}
+function renderStats(){
+  const box = document.getElementById("viewStats");
+  if(!state.apps.length){ box.innerHTML='<div class="empty glass">Chưa có dữ liệu để thống kê.</div>'; return; }
+  const byCat={}, byYear={}, byStatus={};
+  state.apps.forEach(a=>{ byCat[a.category]=(byCat[a.category]||0)+1; const y=(a.monthStart||"").slice(0,4)||"?"; byYear[y]=(byYear[y]||0)+1; byStatus[STATUS_LBL[a.status]||a.status]=(byStatus[STATUS_LBL[a.status]||a.status]||0)+1; });
+  const sortDesc = o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+  box.innerHTML =
+    '<div class="bars glass"><h3>Theo loại</h3>'+barRows(sortDesc(byCat))+'</div>'
+    +'<div class="bars glass"><h3>Theo năm bắt đầu dùng</h3>'+barRows(Object.entries(byYear).sort())+'</div>'
+    +'<div class="bars glass"><h3>Theo trạng thái</h3>'+barRows(sortDesc(byStatus))+'</div>';
+}
+function render(){ renderHero(); renderTimeline(); renderWall(); renderStats(); }
+
+/* ---------- MODAL / FORM ---------- */
+const overlay = document.getElementById("overlay"), modalBox = document.getElementById("modalBox");
+function closeModal(){ overlay.classList.remove("open"); modalBox.innerHTML=""; }
+overlay.addEventListener("click",e=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+
+function openDetail(id){
+  const a = state.apps.find(x=>x.id===id); if(!a) return;
+  const c = CATS[a.category]||"#7c9cff";
+  modalBox.style.setProperty("--cc",c);
+  modalBox.innerHTML = iconHTML(a,"big-ic")
+    +"<h2>"+esc(a.name)+(a.isFavorite?' <span style="color:var(--gold)">★</span>':"")+"</h2>"
+    +'<div class="rowline"><span class="pill '+a.status+'">'+(STATUS_LBL[a.status]||"")+'</span> &nbsp;'+esc(a.category)+' &nbsp;·&nbsp; <span class="stars">'+"★".repeat(a.rating||0)+"☆".repeat(5-(a.rating||0))+"</span></div>"
+    +(a.description?'<div class="rowline">'+esc(a.description)+"</div>":"")
+    +'<div class="rowline">🗓 Hành trình: <b>'+monthLbl(a.monthStart)+" → "+monthLbl(a.monthEnd)+"</b></div>"
+    +(a.usedFor?'<div class="rowline">🎯 Đã dùng để: '+esc(a.usedFor)+"</div>":"")
+    +(a.memory?'<div class="memory">“'+esc(a.memory)+'”</div>':"")
+    +(a.url?'<div class="rowline">🔗 <a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.domain||a.url)+"</a></div>":"")
+    +'<div class="actions"><button class="btn" onclick="openForm(\''+a.id+'\')">Sửa</button>'
+    +'<button class="btn danger" onclick="delApp(\''+a.id+'\')">Xoá</button>'
+    +'<button class="btn primary" onclick="closeModal()">Đóng</button></div>';
+  overlay.classList.add("open");
+}
+function phaseOptions(sel){
+  return state.phases.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(p=>'<option value="'+p.id+'"'+(p.id===sel?" selected":"")+'>'+esc(p.name)+"</option>").join("");
+}
+function catOptions(sel){
+  return Object.keys(CATS).map(c=>'<option'+(c===sel?" selected":"")+">"+c+"</option>").join("");
+}
+function openForm(id, pre){
+  const a = id ? state.apps.find(x=>x.id===id) : Object.assign({name:"",url:"",domain:"",description:"",category:"Chat/LLM",monthStart:new Date().toISOString().slice(0,7),monthEnd:"",status:"dang-dung",rating:5,phaseId:state.phases[state.phases.length-1]?.id||"",usedFor:"",memory:"",isFavorite:false,tags:[]}, pre||{});
+  if(!a) return;
+  modalBox.innerHTML = "<h2 style='font-family:Space Grotesk;margin-bottom:18px'>"+(id?"Sửa app":"Thêm app vào hành trình")+"</h2>"
+  +'<div class="form-grid">'
+  +'<div class="full"><label>Link app (dán vào rồi bấm Quét)</label><div style="display:flex;gap:8px"><input id="fUrl" value="'+esc(a.url||"")+'" placeholder="https://..."><button class="btn gold" style="flex:none" onclick="doScan()">Quét thông tin</button></div></div>'
+  +'<div><label>Tên app *</label><input id="fName" value="'+esc(a.name||"")+'"></div>'
+  +'<div><label>Loại</label><select id="fCategory">'+catOptions(a.category)+'</select></div>'
+  +'<div class="full"><label>Mô tả</label><input id="fDesc" value="'+esc(a.description||"")+'"></div>'
+  +'<div><label>Tháng bắt đầu * (YYYY-MM)</label><input id="fStart" type="month" value="'+esc(a.monthStart||"")+'"></div>'
+  +'<div><label>Tháng kết thúc (trống = đang dùng)</label><input id="fEnd" type="month" value="'+esc(a.monthEnd||"")+'"></div>'
+  +'<div><label>Giai đoạn</label><select id="fPhase">'+phaseOptions(a.phaseId)+'</select></div>'
+  +'<div><label>Trạng thái</label><select id="fStatus2"><option value="dang-dung"'+(a.status==="dang-dung"?" selected":"")+'>Đang dùng</option><option value="thinh-thoang"'+(a.status==="thinh-thoang"?" selected":"")+'>Thỉnh thoảng</option><option value="da-bo"'+(a.status==="da-bo"?" selected":"")+'>Đã bỏ</option></select></div>'
+  +'<div><label>Chấm sao (1–5)</label><input id="fRating" type="number" min="1" max="5" value="'+(a.rating||5)+'"></div>'
+  +'<div><label>Yêu thích</label><select id="fFav"><option value="">Không</option><option value="1"'+(a.isFavorite?" selected":"")+'>★ Yêu thích</option></select></div>'
+  +'<div class="full"><label>Đã dùng để làm gì</label><input id="fUsed" value="'+esc(a.usedFor||"")+'"></div>'
+  +'<div class="full"><label>Kỷ niệm của tôi</label><textarea id="fMemory" rows="3">'+esc(a.memory||"")+"</textarea></div>"
+  +"</div>"
+  +'<div class="actions"><button class="btn primary" onclick="saveForm('+(id?"'"+id+"'":"null")+')">Lưu vào hành trình</button>'
+  +'<button class="btn" onclick="closeModal()">Huỷ</button></div>';
+  overlay.classList.add("open");
+}
+async function doScan(){
+  const raw = document.getElementById("fUrl").value;
+  if(!raw.trim()){ toast("Chưa dán link"); return; }
+  toast("Đang quét thông tin...");
+  const s = await scanUrl(raw);
+  if(!s){ toast("Quét không được — điền tay giúp em"); return; }
+  if(s.name) document.getElementById("fName").value = s.name;
+  if(s.description) document.getElementById("fDesc").value = s.description;
+  document.getElementById("fUrl").value = s.url;
+  document.getElementById("fUrl").dataset.domain = s.domain;
+  toast("Quét xong — kiểm tra rồi bấm Lưu");
+}
+function saveForm(id){
+  const name = document.getElementById("fName").value.trim();
+  const start = document.getElementById("fStart").value;
+  if(!name || !start){ toast("Thiếu tên app hoặc tháng bắt đầu"); return; }
+  const url = document.getElementById("fUrl").value.trim();
+  const data = {
+    name, url, domain: document.getElementById("fUrl").dataset.domain || domainOf(url),
+    description: document.getElementById("fDesc").value.trim(),
+    category: document.getElementById("fCategory").value,
+    monthStart: start, monthEnd: document.getElementById("fEnd").value || null,
+    phaseId: document.getElementById("fPhase").value,
+    status: document.getElementById("fStatus2").value,
+    rating: Math.min(5, Math.max(1, parseInt(document.getElementById("fRating").value)||5)),
+    isFavorite: document.getElementById("fFav").value==="1",
+    usedFor: document.getElementById("fUsed").value.trim(),
+    memory: document.getElementById("fMemory").value.trim(), tags: []
+  };
+  if(id){ Object.assign(state.apps.find(x=>x.id===id), data); }
+  else state.apps.push(Object.assign({id:uid(), createdAt:new Date().toISOString()}, data));
+  save(); render(); closeModal(); toast("Đã lưu "+name+" vào hành trình ✨");
+}
+function delApp(id){
+  const a = state.apps.find(x=>x.id===id);
+  if(a && confirm("Xoá "+a.name+" khỏi hành trình?")){ state.apps = state.apps.filter(x=>x.id!==id); save(); render(); closeModal(); toast("Đã xoá"); }
+}
+function seedDemo(){
+  DEMO_APPS.forEach(d=>state.apps.push(Object.assign({id:uid(), domain:domainOf(d.url), createdAt:new Date().toISOString()}, JSON.parse(JSON.stringify(d)))));
+  save(); render(); toast("Đã nạp 8 app mẫu");
+}
+window.openDetail=openDetail; window.openForm=openForm; window.doScan=doScan; window.saveForm=saveForm; window.delApp=delApp; window.seedDemo=seedDemo; window.closeModal=closeModal;
+
+/* ---------- BULK / EXPORT / IMPORT ---------- */
+function openBulk(){
+  modalBox.innerHTML = "<h2 style='font-family:Space Grotesk;margin-bottom:14px'>Thêm nhiều link</h2>"
+  +'<p style="color:var(--muted);font-size:14px;line-height:1.6">Dán mỗi dòng 1 link — web quét lần lượt rồi tạo entry với tháng hiện tại, bạn sửa chi tiết sau.</p>'
+  +'<textarea id="bulkText" rows="8" style="margin-top:14px" placeholder="https://chatgpt.com/\nhttps://claude.ai/"></textarea>'
+  +'<div class="actions"><button class="btn primary" onclick="doBulk()">Quét & thêm hết</button><button class="btn" onclick="closeModal()">Huỷ</button></div>';
+  overlay.classList.add("open");
+}
+async function doBulk(){
+  const lines = document.getElementById("bulkText").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){ toast("Chưa có link nào"); return; }
+  toast("Đang quét "+lines.length+" link...");
+  const now = new Date().toISOString().slice(0,7);
+  for(const ln of lines){
+    const s = await scanUrl(ln); if(!s) continue;
+    state.apps.push({id:uid(), createdAt:new Date().toISOString(), name:s.name, url:s.url, domain:s.domain, description:s.description, category:"Chat/LLM", monthStart:now, monthEnd:null, status:"dang-dung", rating:5, phaseId:state.phases[state.phases.length-1]?.id||"", usedFor:"", memory:"", isFavorite:false, tags:[]});
+  }
+  save(); render(); closeModal(); toast("Đã thêm "+lines.length+" app ✨");
+}
+window.openBulk=openBulk; window.doBulk=doBulk;
+
+document.getElementById("btnAdd").onclick = ()=>openForm(null);
+document.getElementById("btnBulk").onclick = openBulk;
+document.getElementById("btnExport").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ai-journey-backup.json"; a.click();
+  toast("Đã xuất file backup");
+};
+document.getElementById("btnImport").onclick = ()=>document.getElementById("fileImport").click();
+document.getElementById("fileImport").onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    try{ const s = JSON.parse(t); if(!s.apps || !s.phases) throw 0;
+      if(confirm("Nhập file này sẽ GHI ĐÈ toàn bộ hành trình hiện tại. Tiếp tục?")){ state=s; save(); render(); toast("Đã nhập backup ✨"); }
+    }catch(_){ toast("File không đúng định dạng"); }
+  });
+};
+["search","fCat","fStatus"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",()=>{ renderTimeline(); renderWall(); });
+});
+const fCat = document.getElementById("fCat");
+Object.keys(CATS).forEach(c=>{ const o=document.createElement("option"); o.textContent=c; fCat.appendChild(o); });
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  ["Timeline","Wall","Stats"].forEach(v=>document.getElementById("view"+v).classList.add("hidden"));
+  document.getElementById("view"+b.dataset.view[0].toUpperCase()+b.dataset.view.slice(1)).classList.remove("hidden");
+});
+render();
+</script>
+</body>
+</html>
