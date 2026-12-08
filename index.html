@@ -594,7 +594,7 @@ function openRecap(){
     +'</div>';
   const fin = modalBox.querySelector("#finalSlide");
   fin.innerHTML = '<div class="kick" style="color:#ffcf5c">Thẻ chia sẻ của bạn</div>'
-    +'<p class="txt" style="margin:10px 0 14px">Đây là tấm thẻ tổng kết — ảnh tải về là khổ LỚN 2160×3120, có kèm logo các AI đang dùng & yêu thích của bạn.</p>'
+    +'<p class="txt" style="margin:10px 0 14px">Đây là tấm thẻ tổng kết — ảnh tải về khổ lớn 2160px ngang, chiều cao tự giãn theo số app — hiện TẤT CẢ logo các AI của bạn, nhiều app thì tự xếp thêm hàng.</p>'
     +'<div><label>Tên hiển thị trên ảnh</label><input id="recapName" value="LoricLocnguyen" style="position:relative;z-index:7"></div>'
     +'<div class="actions" style="position:relative;z-index:7"><button class="btn gold" onclick="downloadRecap()">⬇ Tải ảnh PNG để chia sẻ</button></div>';
   overlay.classList.add("open");
@@ -670,7 +670,9 @@ async function downloadRecap(){
   const s = recapStats();
   const name = (document.getElementById("recapName")?.value || "LoricLocnguyen").trim();
   const year = new Date().getFullYear();
-  const S = 2, W = 1080, H = 1560, M = 84, CW = W - M*2;
+  const picksAll = [...state.apps].sort((a,b)=> ((b.isFavorite?1:0)-(a.isFavorite?1:0)) || ((b.status==="dang-dung"?1:0)-(a.status==="dang-dung"?1:0)) || String(a.monthStart||"").localeCompare(String(b.monthStart||"")));
+  const rowsN = Math.max(1, Math.ceil(picksAll.length/8));
+  const S = 2, W = 1080, H = 1560 + (rowsN-1)*146, M = 84, CW = W - M*2;
   const cv = document.createElement("canvas"); cv.width = W*S; cv.height = H*S;
   const x = cv.getContext("2d"); x.scale(S,S);
   const LS = v=>{ try{ x.letterSpacing = v; }catch(e){} };
@@ -678,7 +680,7 @@ async function downloadRecap(){
   const bg = x.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#0a0e1d"); bg.addColorStop(.6,"#0b1023"); bg.addColorStop(1,"#120e28");
   x.fillStyle = bg; x.fillRect(0,0,W,H);
   const glow = (cx,cy,r,c)=>{ const g=x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,c); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(cx-r,cy-r,r*2,r*2); };
-  glow(140,80,460,"rgba(91,131,255,.30)"); glow(980,1500,500,"rgba(150,80,255,.26)"); glow(1020,300,320,"rgba(255,110,169,.12)");
+  glow(140,80,460,"rgba(91,131,255,.30)"); glow(980,H-60,500,"rgba(150,80,255,.26)"); glow(1020,300,320,"rgba(255,110,169,.12)");
   /* frame */
   x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = 2; rr(x,34,34,W-68,H-68,38); x.stroke();
   /* ghost year */
@@ -728,17 +730,14 @@ async function downloadRecap(){
   x.fillStyle = pgr; x.font = "700 42px 'Space Grotesk', Arial"; x.textAlign = "right";
   x.fillText(s.power, M+CW-30, 1122+60); x.textAlign = "left";
   /* logo wall */
-  const picks = (()=>{ const seen = new Set(), out = [];
-    state.apps.filter(a=>a.isFavorite).concat(state.apps.filter(a=>a.status==="dang-dung"), state.apps)
-      .forEach(a=>{ if(!seen.has(a.id) && out.length<8){ seen.add(a.id); out.push(a); } });
-    return out; })();
+  const picks = picksAll;
   LS("3px"); x.fillStyle = "#98a2bd"; x.font = "700 19px Inter, Arial";
   x.fillText("AI TOOLS I USE & LOVE", M, 1280); LS("0px");
   const lw = x.measureText("AI TOOLS I USE & LOVE").width + 28;
   x.fillStyle = "rgba(255,255,255,.14)"; x.fillRect(M+lw, 1273, CW-lw, 2);
   const loaded = await Promise.all(picks.map(loadLogo));
   picks.forEach((a,i)=>{
-    const tx = M + i*114, ty = 1304, ts = 100;
+    const tx = M + (i%8)*114, ty = 1304 + Math.floor(i/8)*146, ts = 100;
     x.save(); rr(x,tx,ty,ts,ts,24); x.clip();
     x.fillStyle = "#ffffff"; x.fillRect(tx,ty,ts,ts);
     const img = loaded[i];
@@ -757,9 +756,9 @@ async function downloadRecap(){
   const years = s.years.length ? s.years : [String(year)];
   const line = years.map(y=>y+" — "+state.apps.filter(a=>(a.monthStart||"").startsWith(y)).length).join("   ·   ");
   x.fillStyle = "#79839c"; x.font = "600 19px Inter, Arial";
-  x.fillText("Apps by year · "+line, M, 1512);
+  x.fillText("Apps by year · "+line, M, H-48);
   LS("3px"); x.fillStyle = "#79839c"; x.font = "700 17px Inter, Arial"; x.textAlign = "right";
-  x.fillText("AI JOURNEY TIMELINE", M+CW, 1512); x.textAlign = "left"; LS("0px");
+  x.fillText("AI JOURNEY TIMELINE", M+CW, H-48); x.textAlign = "left"; LS("0px");
 
   const a = document.createElement("a");
   a.download = "ai-journey-recap-"+year+"-big.png";
