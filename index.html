@@ -221,6 +221,16 @@ const CATS = {
   "Âm thanh/Giọng nói":"#c4a7ff","Agent/Automation":"#45e0d4","Học tập":"#ffd25c",
   "Năng suất":"#9be15c","3D/Design":"#ff8a7c","Khác":"#9aa4bb"
 };
+const KNOWN_DOMAINS = {chatgpt:"chatgpt.com",claude:"claude.ai",gemini:"gemini.google.com",elevenlabs:"elevenlabs.io",perplexity:"perplexity.ai",midjourney:"midjourney.com",runway:"runwayml.com",suno:"suno.com",cursor:"cursor.com",copilot:"copilot.microsoft.com",grok:"grok.com",deepseek:"deepseek.com",notebooklm:"notebooklm.google.com",poe:"poe.com",characterai:"character.ai",huggingface:"huggingface.co",openai:"openai.com",askjune:"askjune.ai",metaai:"meta.ai",kimi:"kimi.com",qwen:"qwen.ai",mistral:"mistral.ai",leonardo:"leonardo.ai",ideogram:"ideogram.ai",heygen:"heygen.com",capcut:"capcut.com",canva:"canva.com",notion:"notion.so",zapier:"zapier.com",make:"make.com",n8n:"n8n.io"};
+function slugOf(name){ return (name||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
+function domainCandidates(a){
+  const out = []; const push = d=>{ if(d && !out.includes(d)) out.push(d); };
+  push(a.domain);
+  const slug = slugOf(a.name);
+  if(KNOWN_DOMAINS[slug]) push(KNOWN_DOMAINS[slug]);
+  if(slug){ push(slug+".com"); push(slug+".ai"); push(slug+".io"); }
+  return out.slice(0,4);
+}
 const STATUS_LBL = {"dang-dung":"Đang dùng","thinh-thoang":"Thỉnh thoảng","da-bo":"Đã bỏ"};
 const DEFAULT_PHASES = [
   {id:"p1",name:"Giai đoạn 1 — Mới biết AI / ChatGPT",from:"2023-01",to:"2023-12",note:"Khung giai đoạn — sửa lại mốc tháng và ghi kỷ niệm thật của mình vào đây."},
@@ -241,7 +251,7 @@ const DEMO_APPS = [
 
 let state = load();
 function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.apps && s.phases) return s; }catch(e){}
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.apps && s.phases){ s.apps.forEach(a=>{ if(!a.domain){ const c = domainCandidates(a); if(c.length) a.domain = c[0]; } }); return s; } }catch(e){}
   return {apps:[], phases:JSON.parse(JSON.stringify(DEFAULT_PHASES))};
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -624,6 +634,26 @@ function stopStory(){ if(storyTimer){ clearTimeout(storyTimer); storyTimer = nul
 window.storyNav = storyNav; window.stopStory = stopStory;
 
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function imgCORS(url, ms){
+  return new Promise(res=>{
+    const img = new Image(); img.crossOrigin = "anonymous";
+    const t = setTimeout(()=>res(null), ms);
+    img.onload = ()=>{ clearTimeout(t); res(img.naturalWidth>0 ? img : null); };
+    img.onerror = ()=>{ clearTimeout(t); res(null); };
+    img.src = url;
+  });
+}
+async function loadLogo(a){
+  for(const d of domainCandidates(a)){
+    const urls = [
+      "https://icon.horse/icon/"+d,
+      "https://images.weserv.nl/?url="+encodeURIComponent("www.google.com/s2/favicons?domain="+d+"&sz=128")+"&output=png",
+      "https://images.weserv.nl/?url="+encodeURIComponent("icons.duckduckgo.com/ip3/"+d+".ico")+"&output=png"
+    ];
+    for(const u of urls){ const img = await imgCORS(u, 7000); if(img) return img; }
+  }
+  return null;
+}
 async function downloadRecap(){
   toast("Đang vẽ ảnh lớn + nạp logo các app...");
   const s = recapStats();
@@ -664,17 +694,7 @@ async function downloadRecap(){
     .forEach(a=>{ if(!seen.has(a.id) && picks.length<8){ seen.add(a.id); picks.push(a); } });
   x.fillStyle = "#9aa4bb"; x.font = "700 21px Inter, Arial";
   x.fillText("LOGO CÁC AI ĐANG DÙNG & YÊU THÍCH", 70, 1276);
-  const loaded = await Promise.all(picks.map(async a=>{
-    if(!a.domain) return null;
-    try{
-      const r = await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(iconUrl(a)), {signal:AbortSignal.timeout(6000)});
-      if(!r.ok) return null;
-      const b = await r.blob();
-      const img = new Image();
-      await new Promise((res,rej)=>{ img.onload=res; img.onerror=rej; img.src=URL.createObjectURL(b); });
-      return img;
-    }catch(e){ return null; }
-  }));
+  const loaded = await Promise.all(picks.map(loadLogo));
   picks.forEach((a,i)=>{
     const tx = 70 + i*118, ty = 1300, ts = 104;
     x.save(); rr(x,tx,ty,ts,ts,24); x.clip();
