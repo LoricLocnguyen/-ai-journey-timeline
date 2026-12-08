@@ -679,6 +679,17 @@ function imgCORS(url, ms){
     img.src = url;
   });
 }
+/* icon.horse returns a generic GREY LETTER placeholder (corners rgb 226,226,226, zero saturation)
+   for domains it doesn't know — detect it and fall through to the next source instead of using it. */
+function isGreyPlaceholder(img){
+  try{
+    const c=document.createElement("canvas"); c.width=c.height=24;
+    const x=c.getContext("2d",{willReadFrequently:true});
+    x.drawImage(img,0,0,24,24);
+    const corners=[[0,0],[23,0],[0,23],[23,23]].map(([a,b])=>x.getImageData(a,b,1,1).data);
+    return corners.every(d=>d[3]>200 && Math.abs(d[0]-d[1])<8 && Math.abs(d[1]-d[2])<8 && d[0]>=200 && d[0]<=245);
+  }catch(e){ return false; }
+}
 async function loadLogo(a){
   for(const d of domainCandidates(a)){
     const urls = [
@@ -686,7 +697,7 @@ async function loadLogo(a){
       "https://images.weserv.nl/?url="+encodeURIComponent("www.google.com/s2/favicons?domain="+d+"&sz=128")+"&output=png",
       "https://images.weserv.nl/?url="+encodeURIComponent("icons.duckduckgo.com/ip3/"+d+".ico")+"&output=png"
     ];
-    for(const u of urls){ const img = await imgCORS(u, 7000); if(img) return img; }
+    for(const u of urls){ const img = await imgCORS(u, 7000); if(img && !isGreyPlaceholder(img)) return img; }
   }
   return null;
 }
@@ -851,6 +862,11 @@ function svImgErr(img){
   box.innerHTML = '<div class="lt">'+init+'</div>';
 }
 window.svImgErr = svImgErr;
+/* icon.horse grey placeholders LOAD successfully, so onerror never fires — catch them on load instead */
+document.addEventListener("load", e=>{
+  const t = e.target;
+  if(t && t.tagName==="IMG" && t.closest && t.closest(".sv-app") && isGreyPlaceholder(t)) svImgErr(t);
+}, true);
 function renderSharedView(p){
   document.querySelector(".wrap").classList.add("hidden");
   document.title = "AI Journey — Recap của " + p.n;
